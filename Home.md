@@ -30,11 +30,11 @@ json response:
 When invoked, the url of a series returns all the necessary attributes of all the instances of the series in a http body response with simple format:
 
 ```
-uint32 keybytes uint32 valbytes ... 0x00000000
+uint8 keybytes uint32 valbytes ... 0x00000000
 ```
 
-uint32 is the length of what follows. 
+uint... is the length of what follows. In the case of keybytes, uint8 count is of 8-byte-words. In the case of valbytes, uint32 count is of 2-byte-words.
 
-A key uint32 == 0x00000000 indicates the end of the body
+A key uint8 == 0x00 indicates the end of the body
 
 Los keys tienen el formato definido en [studydckv](https://github.com/jacquesfauquex/DCKV/wiki/studydckv)
