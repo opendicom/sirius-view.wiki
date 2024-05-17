@@ -7,7 +7,7 @@ html5 means that the client of a webpacs requests to view a study, the pacs resp
 
 The manifest is a fairly simple json doc.
 
-`
+```
 [
    {
       "icon":"data:image/png;base64,sbG8sIFdvcmxkIQ==",
@@ -18,4 +18,4 @@ The manifest is a fairly simple json doc.
    },
    ...
 ]
-`
+```
