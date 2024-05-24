@@ -1,42 +1,26 @@
 sirius-view
 ===========
 
-sirius-view is an html5 dicom viewer.
+sirius-view is an html5 dicom viewer. html5 means that when the client of a webpacs requests to view a study, the pacs responds to the client with the code of sirius-view and a **listOfSeries** to be represented. sirius-view code now running on client-side displays the list as a left column with clickable icons. The user selects one of them to display the corresponding series.
 
-html5 means that when the client of a webpacs requests to view a study, the pacs responds to the client with the code of sirius-view and a **listOfSeries** to be represented. sirius-view code now running on client-side displays the list as a left column with clickable icons. The user selects one of them to display the corresponding series.
+sirius-view is triggered by a [IHE RAD-106] study request. Something like that:
 
-## listOfSeries
+`http://<location>/IHEInvokeImageDisplay?requestType=STUDY&studyUID=1.2&viewerType=IHE_BIR&diagnosticQuality=false&keyImagesOnly=false`
 
-The listOfSeries is a fairly simple json doc obtained as a response to the request:
 
-`https://pacsweb/study/listOfSeries?Euid=studyiuid`
+The request contains three interesting options:
 
-Euid: Exam uid. We prefer the term exam to the term study, because the first letter E is different from S (which is the first letter of Series).
+- viewerType (IHE_BIR defines the minimal functional characteristics of an IHE viewer). The implementers can define other types
+- diagnosticQuality (true/false)
+- keyImagesOnly (true/false)
 
-json response:
-```
-[
-   {
-      "icon":"data:image/png;base64,sbG8sIFdvcmxkIQ==",
-      "number":"1",      
-      "desc":"Topogram",      
-      "time":"14:05:03",
-      "url":"https://pacsweb/series/dckv?studyiuid-seriesuid",
-   },
-   ...
-]
-```
+The last two allow for data shrinkage of quality (progressive quality up to the diagnostic one) and hierarchy (obfuscation to full disclosure). Following the same lines, we design sirius-view as follows:
 
-## series/dckv
+- responses limited to necessary attributes
+- response images lossy compressed with possibility of lossless viewing on demand, for instance with a magnifying glass tool.
+- use of j2k high throughput (j2h) in the transaction with the viewer, so that processing time is shortened hugely
+- on server side, store of images with 4 levels of quality, from lower (for thumbnail) to lossless.
+- use of gpu j2h decoding on client side
 
-When invoked, the url of a series returns all the necessary attributes of all the instances of the series in a http body response with simple format:
 
-```
-(uint8 keybytes uint32 valbytes)* 0x00
-```
 
-uint... is the length of what follows. In the case of keybytes, uint8 count is of 8-byte-words. In the case of valbytes, uint32 count is of 2-byte-words.
-
-A key uint8 == 0x00 indicates the end of the body. This is the last byte of the response.
-
-Keys format is defined in [studydckv](https://github.com/jacquesfauquex/DCKV/wiki/studydckv)
