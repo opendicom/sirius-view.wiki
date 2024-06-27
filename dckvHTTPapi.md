@@ -27,10 +27,10 @@ json response:
 When invoked, the url of a series returns all the necessary attributes of all the instances of the series in a http body response with simple format:
 
 ```
-(uint8 keybytes uint64 valbytes)* 0x00
+(uint8 keybytes uint32 valbytes)* 0x00
 ```
 
-uint... is the length in bytes of what follows.
+uint... is the length in bytes of what follows. uint32 corresponde a un máximo de 4 GB para los valbytes correspondientes.
 
 A key uint8 == 0x00 indicates the end of the body. This is the last byte of the response.
 
